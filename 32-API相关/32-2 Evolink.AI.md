@@ -7,7 +7,7 @@ EvoLink上集成了大量的模型，并提供了功能强大的API调用。但�
 ### （0） API集成概览
 基本网址： `https://api.evolink.ai/v1`  
 身份验证：添加到请求标头 `Authorization: Bearer YOUR_API_KEY`  
-当前的api_key:  <REDACTED>
+当前的api_key:  `YOUR_API_KEY`（实际密钥保存在本地密码管理器，不入库）
 
 #### 全流程示例
 
