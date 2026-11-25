@@ -350,7 +350,7 @@ curl --request GET \
   --header 'Authorization: Bearer <token>'
 ```
 
-结果在这里https://ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com/doubao-seedream-4-0/0217636118811992a9fb38b620c73fa572da26e86a1db91c02e27_0.jpeg?X-Tos-Algorithm=TOS4-HMAC-SHA256\&X-Tos-Credential=<REDACTED>\&X-Tos-Date=20251120T041136Z\&X-Tos-Expires=86400\&X-Tos-Signature=<REDACTED>\&X-Tos-SignedHeaders=host  
+结果在这里（火山引擎 TOS 临时签名链接已过期并脱敏，示例为豆包生图结果的临时访问地址）  
 
 大航海的朋友们，是不是这是你做的第一个AI API产品开发？以前都是在用别人的，现在通过API也可以自己做了  
 
