@@ -1,0 +1,596 @@
+<title>八大方向排期甘特图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* ── 设计计划 ───────────────────────────────────────────
+   布局：单屏管理工具——头部摘要 + 图例，详情卡，主体为可滚动甘特网格
+   （表头上下冻结、左列横向冻结），SVG 依赖连线浮层。
+   颜色：四战线分类色（已过 CVD / 明度带 / 对比度校验）+ 中性纸面色板。
+   字体：系统中文栈；数字用 tabular-nums。
+────────────────────────────────────────────────────────── */
+:root{
+  --bg:#F7F6F2;
+  --panel:#FFFFFF;
+  --panel-2:#F0EEE8;
+  --fg:#20242F;
+  --fg-2:#5B6273;
+  --fg-3:#8B91A1;
+  --border:#E4E1D8;
+  --grid:rgba(32,36,47,.065);
+  --grid-strong:rgba(32,36,47,.17);
+  --hl:rgba(32,36,47,.055);
+  --infra:#0072B2;   /* 基础设施 · 方向一 */
+  --support:#B08900; /* 横向支撑 · 方向八 */
+  --cside:#0E7F9E;   /* C 端战线 · 方向二/四/七 */
+  --bside:#C2410C;   /* B 端战线 · 方向三/五/六 */
+  --dep:#20242F;
+  --ms:#20242F;
+  --shadow:0 6px 24px rgba(32,36,47,.10),0 1px 3px rgba(32,36,47,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141519;
+    --panel:#1B1D23;
+    --panel-2:#22252D;
+    --fg:#E9EAF0;
+    --fg-2:#A8AEBE;
+    --fg-3:#70768A;
+    --border:#31353F;
+    --grid:rgba(233,234,240,.05);
+    --grid-strong:rgba(233,234,240,.15);
+    --hl:rgba(233,234,240,.06);
+    --support:#AD8E1B;
+    --cside:#1FA2BE;
+    --bside:#C05A2A;
+    --dep:#C6CBD8;
+    --ms:#E9EAF0;
+    --shadow:0 6px 24px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141519;
+  --panel:#1B1D23;
+  --panel-2:#22252D;
+  --fg:#E9EAF0;
+  --fg-2:#A8AEBE;
+  --fg-3:#70768A;
+  --border:#31353F;
+  --grid:rgba(233,234,240,.05);
+  --grid-strong:rgba(233,234,240,.15);
+  --hl:rgba(233,234,240,.06);
+  --support:#AD8E1B;
+  --cside:#1FA2BE;
+  --bside:#C05A2A;
+  --dep:#C6CBD8;
+  --ms:#E9EAF0;
+  --shadow:0 6px 24px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1340px;margin:0 auto;padding-block:28px 40px}
+
+/* ── 头部 ── */
+header h1{font-size:clamp(20px,3vw,27px);font-weight:700;letter-spacing:.5px;margin:0 0 4px;text-wrap:balance}
+.meta{color:var(--fg-2);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.meta b{color:var(--fg);font-weight:600}
+
+/* ── 图例 ── */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 14px;font-size:12px;color:var(--fg-2)}
+.legend .it{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3.5px;flex:none}
+.sw-crit{width:18px;height:11px;border-radius:3px;background:var(--infra);box-shadow:inset 0 0 0 1.5px var(--panel),inset 0 0 0 3px var(--infra)}
+.sw-ongo{width:18px;height:11px;border-radius:3px;flex:none;
+  background:var(--cside) repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+.sw-ms{width:9px;height:9px;background:var(--ms);transform:rotate(45deg);flex:none;margin:0 2px}
+
+/* ── 详情卡 ── */
+.detail{
+  background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--fg-3);
+  border-radius:10px;padding:14px 18px;margin-bottom:14px;min-height:104px;
+  box-shadow:var(--shadow);transition:border-color .15s;
+}
+.detail.hint{color:var(--fg-2)}
+.detail h3{margin:0 0 6px;font-size:15px;font-weight:650;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chips{display:inline-flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--border);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.k{border-color:transparent;background:var(--fg);color:var(--bg);font-weight:600}
+.detail dl{margin:8px 0 0;display:grid;grid-template-columns:5.5em 1fr;gap:4px 12px}
+.detail dt{color:var(--fg-3);font-size:12.5px;white-space:nowrap}
+.detail dd{margin:0;font-size:13.5px;min-width:0}
+.deplink{color:var(--fg);text-decoration:underline;text-decoration-color:var(--fg-3);text-underline-offset:3px;cursor:pointer}
+.deplink:hover{color:var(--fg);text-decoration-color:var(--fg)}
+.d-default{color:var(--fg-2);font-size:13.5px;padding-top:6px}
+
+/* ── 甘特容器 ── */
+.g-scroll{
+  overflow:auto;max-height:min(74vh,760px);
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow);
+  scrollbar-width:thin;
+}
+.gantt{position:relative;width:1310px}
+.g-row{display:grid;grid-template-columns:216px 1092px;border-top:1px solid var(--border)}
+.g-row:first-child{border-top:none}
+.g-label{
+  position:sticky;left:0;z-index:3;background:var(--panel);
+  border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;
+  font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;
+}
+.g-label .gd{width:9px;height:9px;border-radius:3px;flex:none}
+.g-label small{font-weight:400;color:var(--fg-3);font-size:11.5px;margin-left:auto;padding-left:8px}
+.g-track{position:relative}
+.g-row.dir{height:46px}
+.g-row.dir .g-track{background-image:var(--weeklines),var(--monthlines)}
+.g-row.dep-hl .g-track{background-color:var(--hl)}
+.g-row.dep-hl .g-label{background:var(--panel-2)}
+
+/* 组标题行 */
+.g-row.grp{height:34px;background:var(--panel-2)}
+.g-row.grp .g-label{background:var(--panel-2);font-size:11.5px;letter-spacing:2px;color:var(--fg-2);font-weight:700}
+.g-row.grp .g-track{background:transparent}
+
+/* 表头 */
+.g-row.hdr{position:sticky;top:0;z-index:5;border-top:none}
+.g-row.hdr .g-label{background:var(--panel-2);font-size:11px;color:var(--fg-3);letter-spacing:1.5px;font-weight:700}
+.g-row.hdr.m{z-index:6;height:30px}
+.g-row.hdr.m .g-label{height:30px}
+.g-row.hdr.m .g-track{background:var(--panel-2);display:flex;align-items:flex-end;padding-bottom:3px}
+.g-row.hdr.w{top:30px;height:26px}
+.g-row.hdr.w .g-label{height:26px}
+.g-row.hdr.w .g-track{background:var(--panel-2);display:flex;align-items:flex-end;padding-bottom:3px}
+.mseg{position:absolute;top:5px;bottom:0;border-left:1px solid var(--grid-strong);padding-left:5px;font-size:11px;color:var(--fg-2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wcell{width:42px;flex:none;text-align:center;font-size:10px;color:var(--fg-3);font-variant-numeric:tabular-nums;border-left:1px solid var(--grid)}
+
+/* 任务条 */
+.g-bar{
+  position:absolute;top:50%;transform:translateY(-50%);height:26px;border-radius:5px;
+  cursor:pointer;padding:0 7px;display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;
+  transition:filter .12s;outline:none;
+}
+.g-bar:hover,.g-bar:focus-visible{filter:brightness(1.1)}
+.g-bar.crit{box-shadow:inset 0 0 0 1.5px var(--panel),inset 0 0 0 3px currentColor}
+.g-bar.ongo{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 4px,transparent 4px 8px)}
+.g-bar.sel{outline:2px solid var(--fg);outline-offset:1px;z-index:2}
+.g-bar .ph{flex:none;letter-spacing:.3px}
+.g-bar .nm{font-weight:500;opacity:.92;overflow:hidden;text-overflow:ellipsis}
+
+/* 里程碑行 */
+.g-row.ms-row{height:76px}
+.g-row.ms-row .g-track{background-image:var(--weeklines),var(--monthlines)}
+.ms{
+  position:absolute;top:50%;width:11px;height:11px;background:var(--ms);
+  transform:translate(-50%,-50%) rotate(45deg);cursor:pointer;border-radius:2px;
+  transition:transform .12s;outline:none;z-index:2;
+}
+.ms:hover,.ms:focus-visible{transform:translate(-50%,-50%) rotate(45deg) scale(1.35)}
+.ms.sel{outline:2px solid var(--fg);outline-offset:2px}
+.mlab{
+  position:absolute;left:0;transform:translateX(-50%);width:112px;text-align:center;
+  font-size:10.5px;line-height:1.35;color:var(--fg-2);pointer-events:none;
+  font-variant-numeric:tabular-nums;
+}
+.mlab b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mlab b{display:block;color:var(--fg);font-weight:650;font-size:11px}
+
+/* 依赖连线 */
+.dep-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+/* ── tooltip ── */
+.tip{
+  position:fixed;z-index:50;max-width:270px;background:var(--panel);color:var(--fg);
+  border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:12px;
+  box-shadow:var(--shadow);pointer-events:none;display:none;line-height:1.5;
+}
+.tip b{font-weight:650}
+.tip .t2{color:var(--fg-2);font-variant-numeric:tabular-nums;font-size:11.5px}
+
+/* ── 底注 ── */
+.notes{margin-top:16px;color:var(--fg-2);font-size:12.5px;line-height:1.8}
+.notes ol{margin:6px 0 0;padding-left:18px}
+.notes li{margin-bottom:2px}
+.src{margin-top:10px;color:var(--fg-3);font-size:11.5px}
+kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--fg-2)}
+</style>
+
+<header class="wrap" style="padding-bottom:0">
+  <h1>八大方向排期甘特图</h1>
+  <div class="meta">
+    <span><b>2026-11-30 → 2027-05-30</b>（26 周）</span>
+    <span><b>8</b> 个方向 · <b>4</b> 条战线 · <b>10</b> 个里程碑</span>
+    <span>依据《50-1 总体构想》《50-2 八大方向排期表》</span>
+  </div>
+  <div class="legend">
+    <span class="it"><span class="dot" style="background:var(--infra)"></span>基础设施</span>
+    <span class="it"><span class="dot" style="background:var(--support)"></span>横向支撑 · 评测</span>
+    <span class="it"><span class="dot" style="background:var(--cside)"></span>C 端战线</span>
+    <span class="it"><span class="dot" style="background:var(--bside)"></span>B 端战线</span>
+    <span class="it"><span class="sw-crit"></span>关键任务（描边）</span>
+    <span class="it"><span class="sw-ongo"></span>持续 / 维护阶段（斜纹）</span>
+    <span class="it"><span class="sw-ms"></span>里程碑（点击查看）</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="detail hint" id="detail">
+    <div class="d-default">点击任意任务条或 ◆ 里程碑，这里会显示它的<b>工作内容、交付物与依赖关系</b>；有依赖的任务会同时画出连线并高亮来源行。按 <kbd>Esc</kbd> 取消选择。</div>
+  </div>
+
+  <div class="g-scroll" id="gscroll">
+    <div class="gantt" id="gantt"></div>
+  </div>
+
+  <div class="notes">
+    <ol>
+      <li>本表是<b>方向级路线图而非人力满负荷计划</b>：90 天内最多 1 个 B 端新增试点 + 1 个 C 端实验（00 主文档约束）；人力不足时优先保方向一 / 八。</li>
+      <li>方向六的授权谈判是<b>硬前提</b>：W8 末未谈妥则打包工程（S2）不启动，释放资源转投方向三。</li>
+      <li>转售条款未确认的外部 API 只供内部评测使用（方向八），不进对外分发池。</li>
+    </ol>
+    <div class="src">整理日期 2026-11-29 · 时间为初步估算，启动会确定人力后修订。</div>
+  </div>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ── 常量与数据 ─────────────────────────────── */
+var DAY_W = 6;                       // 每天 6px
+var TRACK_W = 1092;                  // 182 天
+var T0 = Date.UTC(2026,10,30);       // 排期起点 2026-11-30
+function D(s){var p=s.split("-");return Date.UTC(+p[0],p[1]-1,+p[2]);}
+function day(s){return Math.round((D(s)-T0)/86400000);}
+function fmt(s){return s.replace(/^(\d{4})-/,"").replace("-","/") ;}
+
+var GROUPS = {
+  infra:  {name:"基础设施",        color:"var(--infra)"},
+  support:{name:"横向支撑 · 评测", color:"var(--support)"},
+  cside:  {name:"C 端战线",        color:"var(--cside)"},
+  bside:  {name:"B 端战线",        color:"var(--bside)"}
+};
+
+/* tasks: s=开始 e=结束（含当日） w=周次 ph=阶段号 nm=短名 full=全名
+   work=工作内容 out=交付物 dep=依赖任务id crit=关键 ongoing=持续 note=特别说明 */
+var ROWS = [
+  {t:"grp", g:"infra"},
+  {t:"dir", id:"d1", g:"infra", label:"方向一 · API 网关", sub:"最优先", tasks:[
+    {id:"d1s1",ph:"S1",nm:"网关 MVP",s:"2026-11-30",e:"2026-12-20",w:"W1–W3",crit:1,
+     work:"明犀转售授权与外部 API 条款确认；搭建最小网关：接入 1 家自有 + 1–2 家外部上游，实现子 key 分发与用量计数。",out:"可用的网关 MVP",dep:[]},
+    {id:"d1s2",ph:"S2",nm:"路由·计费·限流",s:"2026-12-21",e:"2027-01-24",w:"W4–W8",
+     work:"制定上游路由规则（结合方向八首轮评测数据）；限流与免费额度硬上限；计费接入。",out:"路由 + 计费上线",dep:["d8s2"]},
+    {id:"d1s3",ph:"S3",nm:"监控·多上游",s:"2027-01-25",e:"2027-03-07",w:"W9–W14",
+     work:"监控告警（调用量 / 失败率 / 时延）；更多外部上游接入。",out:"稳定运行",dep:[]},
+    {id:"d1s4",ph:"S4",nm:"持续维护",s:"2027-03-08",e:"2027-05-30",w:"W15–W26",ongo:1,
+     work:"日常维护、按需扩容。",out:"—",dep:[]}
+  ]},
+  {t:"grp", g:"support"},
+  {t:"dir", id:"d8", g:"support", label:"方向八 · 评测体系", sub:"尽早启动", tasks:[
+    {id:"d8s1",ph:"S1",nm:"测试数据集",s:"2026-11-30",e:"2026-12-27",w:"W1–W4",crit:1,
+     work:"收集约 100 张获授权样本，覆盖「退化类型 × 场景」矩阵；人脸样本隐私授权一次落实。",out:"测试数据集 v1",dep:[]},
+    {id:"d8s2",ph:"S2",nm:"首轮评测",s:"2026-12-21",e:"2027-01-24",w:"W4–W8",
+     work:"竞品清单确认（Topaz / Magnific / Gemini 等）；同批输入跑各家输出；盲测打分。",out:"首轮评测原始数据",dep:["d1s1"]},
+    {id:"d8s3",ph:"S3",nm:"标准与报告",s:"2027-01-25",e:"2027-02-07",w:"W9–W10",
+     work:"评测标准定稿（六维度）；首份报告输出路由规则 / 定价依据 / 话术边界。",out:"首份评测报告",dep:[]},
+    {id:"d8s4",ph:"S4",nm:"回归评测",s:"2027-02-08",e:"2027-05-30",w:"W11–W26",ongo:1,
+     work:"自有 / 外部模型版本升级时回归；竞品重大更新时补测。",out:"回归记录",dep:[]}
+  ]},
+  {t:"grp", g:"cside"},
+  {t:"dir", id:"d2", g:"cside", label:"方向二 · 测试网站矩阵", sub:"C 端", tasks:[
+    {id:"d2s1",ph:"S1",nm:"首批测试站",s:"2026-12-14",e:"2027-01-10",w:"W3–W6",crit:1,
+     work:"选 2–3 个场景（90-1 关键词选品）；ShipAny + Supabase + Creem 搭建；每站独立子 key。",out:"首批测试站上线",dep:["d1s1"]},
+    {id:"d2s2",ph:"S2",nm:"AB 测试运行",s:"2027-01-11",e:"2027-02-21",w:"W7–W12",
+     work:"三维度 AB（场景 / 模型 / 页面定价）；经网关归因流量与转化。",out:"首轮 AB 结论报告",dep:[]},
+    {id:"d2s3",ph:"S3",nm:"放大·迭代",s:"2027-02-22",e:"2027-05-30",w:"W13–W26",ongo:1,
+     work:"放大有效站；淘汰无效站；新场景站迭代。",out:"—",dep:[]}
+  ]},
+  {t:"dir", id:"d4", g:"cside", label:"方向四 · SEO 推广", sub:"C 端", tasks:[
+    {id:"d4s1",ph:"S1",nm:"分析·对标",s:"2026-11-30",e:"2026-12-27",w:"W1–W4",crit:1,
+     work:"网站分析、竞品对标（AITDK 等）、关键词地图。",out:"关键词与外链执行计划",dep:[]},
+    {id:"d4s2",ph:"S2",nm:"外链投放",s:"2026-12-28",e:"2027-02-21",w:"W5–W12",
+     work:"03-2 清单首批 5–10 家目录提交；社区账号养号（03-3 清单）。",out:"外链到位 + 首批引荐流量",dep:["d2s1"]},
+    {id:"d4s3",ph:"S3",nm:"内容·监测",s:"2027-02-22",e:"2027-05-30",w:"W13–W26",ongo:1,
+     work:"场景内容页扩充；排名监测；合规红线自查。",out:"月度 SEO 报告",dep:[]}
+  ]},
+  {t:"dir", id:"d7", g:"cside", label:"方向七 · 社媒 AI 工具", sub:"C 端", tasks:[
+    {id:"d7s1",ph:"S1",nm:"手工验证",s:"2026-12-28",e:"2027-01-24",w:"W5–W8",
+     work:"现成 AI 工具手工编排「选题→文案→对比成片→三端分发」；跑通账号与网络环境（03-4）。",out:"可复制的 SOP",dep:[]},
+    {id:"d7s2",ph:"S2",nm:"工具化 v1",s:"2027-01-25",e:"2027-03-07",w:"W9–W14",
+     work:"选题抓取、脚本批量生成、对比视频模板、TikTok / Shorts / Reels 分发、数据回流。",out:"社媒 AI 工具 v1",dep:[]},
+    {id:"d7s3",ph:"S3",nm:"运营放量",s:"2027-03-08",e:"2027-05-30",w:"W15–W26",ongo:1,
+     work:"日常批量产出；数据回流反哺选题库。",out:"周更内容节奏",dep:[]}
+  ]},
+  {t:"grp", g:"bside"},
+  {t:"dir", id:"d5", g:"bside", label:"方向五 · 外贸式获客", sub:"B 端", tasks:[
+    {id:"d5s1",ph:"S1",nm:"学习建库",s:"2026-11-30",e:"2026-12-27",w:"W1–W4",crit:1,
+     work:"外贸软件选型（邮箱挖掘 / LinkedIn 自动化）；按 02-2 高潜客群建客户清单。",out:"客户清单 v1（含决策人）",dep:[]},
+    {id:"d5s2",ph:"S2",nm:"触达试样",s:"2026-12-28",e:"2027-02-21",w:"W5–W12",
+     work:"邮件 + 社媒触达（CAN-SPAM / GDPR 合规）；经网关发试样额度；样张对比。",out:"触达记录 + 首个试点意向",dep:["d1s1"]},
+    {id:"d5s3",ph:"S3",nm:"商机推进",s:"2027-02-22",e:"2027-05-30",w:"W13–W26",
+     work:"按 00 主文档 6.1 流程推进；CRM 沉淀；付费试点签约。",out:"首个 B 端付费试点",dep:["d3s2"]}
+  ]},
+  {t:"dir", id:"d3", g:"bside", label:"方向三 · B 端统一工具", sub:"B 端", tasks:[
+    {id:"d3s1",ph:"S1",nm:"需求·原型",s:"2027-01-25",e:"2027-02-21",w:"W9–W12",
+     work:"从方向五触达记录提炼需求；原型设计。",out:"需求清单 + 原型",dep:["d5s2"]},
+    {id:"d3s2",ph:"S2",nm:"MVP 开发",s:"2027-02-22",e:"2027-04-04",w:"W13–W18",crit:1,
+     work:"处理台 MVP：批量上传 / 任务队列 / 前后对比 / 团队账号；聚合走网关。",out:"MVP 上线",dep:["d1s2"]},
+    {id:"d3s3",ph:"S3",nm:"试点迭代",s:"2027-04-05",e:"2027-05-30",w:"W19–W26",
+     work:"试点客户使用反馈迭代。",out:"—",dep:[]}
+  ]},
+  {t:"dir", id:"d6", g:"bside", label:"方向六 · 本地部署 + GPU", sub:"B 端", tasks:[
+    {id:"d6s1",ph:"S1",nm:"授权·技术验证",s:"2026-11-30",e:"2027-01-24",w:"W1–W8",crit:1,
+     work:"与明犀谈判部署 / 再分发授权（硬前提）；HYPIR 开源版内部技术验证（4–6GB 显存实测）。",
+     out:"授权结论 + 技术验证报告",dep:[],note:"W8 末授权未谈妥 → S2 不启动，资源转投方向三"},
+    {id:"d6s2",ph:"S2",nm:"打包工程",s:"2027-01-25",e:"2027-03-21",w:"W9–W16",
+     work:"安装器 / 授权激活 / 版本更新；GPU 云服务方案设计。",out:"可交付安装包",dep:[],note:"以授权谈妥为启动条件"},
+    {id:"d6s3",ph:"S3",nm:"GPU 云·交付",s:"2027-03-22",e:"2027-05-30",w:"W17–W26",
+     work:"首个本地部署客户交付；GPU 云服务上线。",out:"首个交付案例",dep:[]}
+  ]},
+  {t:"ms", label:"关键里程碑"}
+];
+
+var MILESTONES = [
+  {d:"2026-12-18",w:"W3", nm:"网关 MVP 打通",        dirs:"方向一"},
+  {d:"2026-12-27",w:"W4", nm:"评测数据集 v1",         dirs:"方向八"},
+  {d:"2027-01-10",w:"W6", nm:"首批测试站上线",        dirs:"方向二"},
+  {d:"2027-01-24",w:"W8", nm:"授权与条款双结论 · 评测数据齐", dirs:"一 / 六 / 八"},
+  {d:"2027-02-07",w:"W10",nm:"首份评测报告发布",      dirs:"方向八"},
+  {d:"2027-02-21",w:"W12",nm:"首轮 AB 结论 · 首个试点意向", dirs:"二 / 五"},
+  {d:"2027-03-08",w:"W14",nm:"社媒 AI 工具 v1",       dirs:"方向七"},
+  {d:"2027-04-04",w:"W18",nm:"B 端工具 MVP 上线",     dirs:"方向三"},
+  {d:"2027-04-25",w:"W21",nm:"中期复盘（流量 / 收入 / 成本）", dirs:"全部"},
+  {d:"2027-05-30",w:"W26",nm:"半年总结 + H2 规划",    dirs:"全部"}
+];
+
+/* ── 网格背景（周线 + 月线）───────────────────── */
+var MONTHS = [
+  ["2026·12月","2026-12-01","2027-01-01"],
+  ["2027·01","2027-01-01","2027-02-01"],
+  ["02月","2027-02-01","2027-03-01"],
+  ["03月","2027-03-01","2027-04-01"],
+  ["04月","2027-04-01","2027-05-01"],
+  ["05月","2027-05-01","2027-06-01"]
+];
+var weekBG = "repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px 42px)";
+var monthLines = MONTHS.slice(1).map(function(m){return "linear-gradient(var(--grid-strong),var(--grid-strong)) "+(day(m[1])*DAY_W)+"px 0/1px 100% no-repeat";}).join(",");
+document.documentElement.style.setProperty("--weeklines",weekBG);
+document.documentElement.style.setProperty("--monthlines",monthLines);
+
+/* ── 渲染 ──────────────────────────────────── */
+var gantt = document.getElementById("gantt");
+var taskIndex = {};   // id -> task 对象
+var barIndex = {};    // id -> .g-bar 元素
+var rowOfDir = {};    // dirId -> .g-row 元素
+var NS = "http://www.w3.org/2000/svg";
+
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function relLum(hex){ // 条上文字自动选黑/白
+  var n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
+  var f=function(c){return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);};
+  return .2126*f(r)+.7152*f(g)+.0722*f(b);
+}
+function cssColor(v){ // var(--x) → 实际 hex（取条色用）
+  var t=el("i");t.style.color=v;document.body.appendChild(t);
+  var c=getComputedStyle(t).color;document.body.removeChild(t);return c;
+}
+function hexOf(cssRGB){
+  var m=cssRGB.match(/\d+/g);if(!m)return "#000000";
+  return "#"+m.slice(0,3).map(function(x){return (+x).toString(16).padStart(2,"0");}).join("");
+}
+
+/* 表头两行 */
+var hm=el("div","g-row hdr m");
+hm.appendChild(el("div","g-label","时间轴"));
+var hmT=el("div","g-track");
+MONTHS.forEach(function(m,i){
+  var s=el("div","mseg",m[0]);
+  if(i===0){s.style.left="0px";s.style.borderLeftColor="transparent";}
+  else s.style.left=(day(m[1])*DAY_W+1)+"px";
+  hmT.appendChild(s);
+});
+hm.appendChild(hmT);gantt.appendChild(hm);
+
+var hw=el("div","g-row hdr w");
+hw.appendChild(el("div","g-label","方向 / 阶段"));
+var hwT=el("div","g-track");
+for(var w=1;w<=26;w++){var c=el("div","wcell","W"+w);hwT.appendChild(c);}
+hw.appendChild(hwT);gantt.appendChild(hw);
+
+/* 数据行 */
+ROWS.forEach(function(row){
+  var r;
+  if(row.t==="grp"){
+    r=el("div","g-row grp");
+    var l=el("div","g-label");l.appendChild(el("span","gd"));
+    l.firstChild.style.background=GROUPS[row.g].color;
+    l.appendChild(document.createTextNode(GROUPS[row.g].name));
+    r.appendChild(l);r.appendChild(el("div","g-track"));
+  }else if(row.t==="dir"){
+    r=el("div","g-row dir");rowOfDir[row.id]=r;
+    var lab=el("div","g-label");
+    var gd=el("span","gd");gd.style.background=GROUPS[row.g].color;lab.appendChild(gd);
+    lab.appendChild(document.createTextNode(row.label));
+    var sm=el("small",null,row.sub||"");lab.appendChild(sm);
+    r.appendChild(lab);
+    var tr=el("div","g-track");
+    row.tasks.forEach(function(t){
+      taskIndex[t.id]=t;t._dir=row;t._group=row.g;
+      var b=el("div","g-bar"+(t.crit?" crit":"")+(t.ongo?" ongoing":""));
+      var x=day(t.s)*DAY_W, wd=(day(t.e)+1-day(t.s))*DAY_W-2;
+      b.style.left=x+"px";b.style.width=wd+"px";
+      b.tabIndex=0;b.setAttribute("role","button");
+      b.setAttribute("aria-label",row.label+" "+t.ph+" "+t.nm+"，"+t.w);
+      b.appendChild(el("span","ph",t.ph));
+      if(wd>76)b.appendChild(el("span","nm",t.nm));
+      b.style.color=GROUPS[row.g].color;
+      b.style.background=GROUPS[row.g].color;
+      var ink=relLum(hexOf(cssColor(GROUPS[row.g].color)))>0.42?"#111826":"#FFFFFF";
+      b.style.color=GROUPS[row.g].color;
+      b.querySelectorAll(".ph,.nm").forEach(function(s){s.style.color=ink;});
+      barIndex[t.id]=b;
+      bindBar(b,t);
+      tr.appendChild(b);
+    });
+    r.appendChild(tr);
+  }else{ // 里程碑行
+    r=el("div","g-row ms-row");
+    r.appendChild(el("div","g-label","关键里程碑 ◆"));
+    var mt=el("div","g-track");
+    MILESTONES.forEach(function(m,i){
+      var d=el("div","ms");d.tabIndex=0;d.setAttribute("role","button");
+      d.style.left=(day(m.d)*DAY_W+DAY_W/2)+"px";
+      bindMs(d,m);
+      mt.appendChild(d);
+      var lb=el("div","mlab");
+      lb.innerHTML="<b>"+m.w+" "+m.nm.replace(/ · /g,"·")+"</b>"+fmt(m.d)+" · "+m.dirs;
+      lb.style.left=(day(m.d)*DAY_W+DAY_W/2)+"px";
+      lb.style.top=(i%2?"46px":"2px");
+      mt.appendChild(lb);
+    });
+    r.appendChild(mt);
+  }
+  gantt.appendChild(r);
+});
+
+/* ── tooltip ───────────────────────────────── */
+var tip=document.getElementById("tip");
+function showTip(html,x,y){tip.innerHTML=html;tip.style.display="block";moveTip(x,y);}
+function moveTip(x,y){
+  var w=tip.offsetWidth,h=tip.offsetHeight;
+  var px=x+14,py=y+16;
+  if(px+w>innerWidth-10)px=x-w-14;
+  if(py+h>innerHeight-10)py=y-h-12;
+  tip.style.left=px+"px";tip.style.top=Math.max(8,py)+"px";
+}
+function hideTip(){tip.style.display="none";}
+
+function bindBar(b,t){
+  b.addEventListener("mousemove",function(e){
+    showTip("<b>"+t._dir.label+"　"+t.ph+" "+t.nm+"</b><div class='t2'>"
+      +fmt(t.s)+" – "+fmt(t.e)+"　"+t.w
+      +(t.crit?"　★ 关键":"")+(t.ongo?"　持续":"")+"</div>",e.clientX,e.clientY);
+  });
+  b.addEventListener("mouseleave",hideTip);
+  b.addEventListener("click",function(e){e.stopPropagation();select(t,b);});
+  b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(t,b);}});
+}
+function bindMs(d,m){
+  d.addEventListener("mousemove",function(e){
+    showTip("<b>◆ "+m.w+"　"+m.nm+"</b><div class='t2'>"+fmt(m.d)+"　"+m.dirs+"</div>",e.clientX,e.clientY);
+  });
+  d.addEventListener("mouseleave",hideTip);
+  d.addEventListener("click",function(e){e.stopPropagation();selectMs(m,d);});
+  d.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();selectMs(m,d);}});
+}
+
+/* ── 选择 / 详情 / 依赖连线 ─────────────────── */
+var detail=document.getElementById("detail");
+var svg=null,sel=null;
+
+function clearSel(){
+  if(sel){sel.el.classList.remove("sel");sel=null;}
+  document.querySelectorAll(".g-row.dep-hl").forEach(function(r){r.classList.remove("dep-hl");});
+  if(svg){svg.remove();svg=null;}
+}
+function depSvg(){
+  svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("class","dep-svg");
+  var gr=gantt.getBoundingClientRect();
+  svg.setAttribute("viewBox","0 0 "+gantt.offsetWidth+" "+gantt.offsetHeight);
+  gantt.appendChild(svg);
+}
+function drawDep(fromBar,toBar){
+  var g=gantt.getBoundingClientRect();
+  var a=fromBar.getBoundingClientRect(),b=toBar.getBoundingClientRect();
+  var x1=a.right-g.left, y1=a.top+a.height/2-g.top;
+  var x2=b.left-g.left,  y2=b.top+b.height/2-g.top;
+  var p=document.createElementNS(NS,"path");
+  var dx=Math.max(26,Math.abs(x2-x1)*0.45);
+  p.setAttribute("d","M "+x1+" "+y1+" C "+(x1+dx)+" "+y1+", "+(x2-dx)+" "+y2+", "+(x2-4)+" "+y2);
+  p.setAttribute("fill","none");p.setAttribute("stroke","var(--dep)");
+  p.setAttribute("stroke-width","1.8");p.setAttribute("stroke-dasharray","5 4");
+  p.setAttribute("marker-end","url(#arr)");
+  var defs=document.createElementNS(NS,"defs");
+  var mk=document.createElementNS(NS,"marker");
+  mk.setAttribute("id","arr");mk.setAttribute("viewBox","0 0 8 8");
+  mk.setAttribute("refX","7");mk.setAttribute("refY","4");
+  mk.setAttribute("markerWidth","7");mk.setAttribute("markerHeight","7");
+  mk.setAttribute("orient","auto-start-reverse");
+  var pl=document.createElementNS(NS,"path");
+  pl.setAttribute("d","M 0 0 L 8 4 L 0 8 z");pl.setAttribute("fill","var(--dep)");
+  mk.appendChild(pl);defs.appendChild(mk);svg.appendChild(defs);
+  svg.appendChild(p);
+}
+function fillDetail(t,rowEl){
+  var g=GROUPS[t._group];
+  detail.classList.remove("hint");
+  detail.style.borderLeftColor=g.color;
+  var chips="<span class='chip'>"+t.w+"</span><span class='chip'>"+fmt(t.s)+" – "+fmt(t.e)+"</span>";
+  if(t.crit)chips+="<span class='chip k'>关键任务</span>";
+  if(t.ongo)chips+="<span class='chip'>持续 / 维护</span>";
+  var dep="";
+  if(t.dep&&t.dep.length){
+    dep=t.dep.map(function(id){
+      var dt=taskIndex[id];
+      return "<span class='deplink' data-dep='"+id+"'>"+dt._dir.label+" · "+dt.ph+" "+dt.nm+"</span>";
+    }).join("、");
+  }else dep="<span style='color:var(--fg-3)'>无前置依赖</span>";
+  detail.innerHTML="<h3>"+t._dir.label+"　·　"+t.ph+" "+t.nm
+    +"<span class='chips'>"+chips+"</span></h3><dl>"
+    +"<dt>工作内容</dt><dd>"+t.work+"</dd>"
+    +"<dt>交付物</dt><dd>"+(t.out||"—")+"</dd>"
+    +(t.note?"<dt>说明</dt><dd>"+t.note+"</dd>":"")
+    +"<dt>前置依赖</dt><dd>"+dep+"</dd></dl>";
+  detail.querySelectorAll(".deplink").forEach(function(a){
+    a.addEventListener("click",function(){
+      var dt=taskIndex[a.dataset.dep];
+      select(dt,barIndex[dt.id]);
+      detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  });
+}
+function select(t,barEl){
+  clearSel();
+  sel={id:t.id,el:barEl};
+  barEl.classList.add("sel");
+  fillDetail(t);
+  if(t.dep&&t.dep.length){
+    depSvg();
+    t.dep.forEach(function(id){
+      var dt=taskIndex[id];
+      var r=rowOfDir[dt._dir.id];if(r)r.classList.add("dep-hl");
+      drawDep(barIndex[id],barEl);
+    });
+  }
+}
+function selectMs(m,dEl){
+  clearSel();
+  sel={id:"ms"+m.d,el:dEl};
+  dEl.classList.add("sel");
+  detail.classList.remove("hint");
+  detail.style.borderLeftColor="var(--fg-3)";
+  detail.innerHTML="<h3>◆ "+m.w+"　"+m.nm
+    +"<span class='chips'><span class='chip k'>里程碑</span><span class='chip'>"+fmt(m.d)+"</span><span class='chip'>"+m.dirs+"</span></h3>"
+    +"<dl><dt>验收口径</dt><dd>到达该时点时核对对应方向阶段交付物是否完成；中期复盘（W21）与半年总结（W26）按 00 主文档 9.1 指标对账。</dd></dl>";
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".g-bar")&&!e.target.closest(".ms")&&!e.target.closest(".detail"))clearSel();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){clearSel();detail.classList.add("hint");detail.style.borderLeftColor="var(--fg-3)";detail.innerHTML="<div class='d-default'>点击任意任务条或 ◆ 里程碑，这里会显示它的<b>工作内容、交付物与依赖关系</b>；有依赖的任务会同时画出连线并高亮来源行。按 <kbd>Esc</kbd> 取消选择。</div>";}});
+addEventListener("resize",clearSel);
+})();
+</script>
