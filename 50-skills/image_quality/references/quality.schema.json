@@ -1,0 +1,837 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Restoration image-quality sidecar (reusable skill)",
+  "type": "object",
+  "required": [
+    "image_quality"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "image_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string"
+    },
+    "description_zh": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "image_quality": {
+      "type": "object",
+      "required": [
+        "annotation_version",
+        "catalog_version",
+        "assessment_method",
+        "assessment_date",
+        "review_protocol",
+        "summary_zh",
+        "overall_grade",
+        "overall_grade_note_zh",
+        "visual_color_type",
+        "source_appearance",
+        "source_appearance_note_zh",
+        "technical_metadata",
+        "primary_issues",
+        "requires_review_before_strong_restoration",
+        "dimensions",
+        "suggested_tasks",
+        "preservation_constraints_zh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "overall_grade_note_zh": {
+          "type": "string"
+        },
+        "source_appearance_note_zh": {
+          "type": "string"
+        },
+        "annotation_version": {
+          "enum": [
+            "1.0",
+            "1.1"
+          ]
+        },
+        "catalog_version": {
+          "const": "1.0"
+        },
+        "assessment_method": {
+          "const": "no_reference_visual"
+        },
+        "assessment_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "review_protocol": {
+          "type": "object",
+          "required": [
+            "whole_image_review",
+            "native_crop_review",
+            "native_crop_count",
+            "crop_size_pixels",
+            "crop_centers_normalized",
+            "coverage_note_zh",
+            "reviewed_views"
+          ],
+          "properties": {
+            "reviewed_views": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "summary_zh": {
+          "type": "string",
+          "minLength": 20
+        },
+        "overall_grade": {
+          "enum": [
+            "good",
+            "fair",
+            "poor",
+            "very_poor"
+          ]
+        },
+        "visual_color_type": {
+          "enum": [
+            "color",
+            "monochrome",
+            "uncertain"
+          ]
+        },
+        "source_appearance": {
+          "enum": [
+            "digital_photo",
+            "document_photo",
+            "photographed_print",
+            "screenshot",
+            "scan",
+            "illustration_or_render",
+            "unknown"
+          ]
+        },
+        "technical_metadata": {
+          "type": "object",
+          "required": [
+            "file_format",
+            "file_bytes",
+            "encoded_width",
+            "encoded_height",
+            "display_width",
+            "display_height",
+            "megapixels",
+            "encoded_color_mode",
+            "exif_orientation",
+            "embedded_icc_profile",
+            "has_alpha_channel",
+            "alpha_extrema",
+            "has_nonopaque_pixels",
+            "sha256"
+          ]
+        },
+        "primary_issues": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "global_softness",
+              "defocus_blur",
+              "motion_blur",
+              "camera_shake_blur",
+              "local_subject_blur",
+              "fine_detail_loss",
+              "edge_definition_loss",
+              "spatially_uneven_sharpness",
+              "luminance_noise",
+              "chroma_noise",
+              "coarse_grain",
+              "impulsive_noise",
+              "fixed_pattern_banding",
+              "blocky_noise",
+              "shadow_noise",
+              "color_blotches",
+              "jpeg_blocking",
+              "ringing",
+              "mosquito_noise",
+              "pixelation",
+              "aliasing_jaggies",
+              "moire",
+              "resampling_softness",
+              "posterization_banding",
+              "underexposure",
+              "overexposure",
+              "highlight_detail_loss",
+              "shadow_detail_loss",
+              "low_global_contrast",
+              "excessive_contrast",
+              "low_local_contrast",
+              "uneven_illumination",
+              "backlit_subject_darkness",
+              "limited_tonal_range",
+              "color_cast",
+              "white_balance_imbalance",
+              "color_fading",
+              "low_saturation",
+              "oversaturation",
+              "uneven_color",
+              "skin_tone_cast",
+              "chromatic_fringe",
+              "color_bleeding",
+              "scratches",
+              "creases",
+              "tears",
+              "missing_emulsion",
+              "missing_regions",
+              "holes",
+              "dust_specks",
+              "stains",
+              "mold_spots",
+              "chemical_discoloration",
+              "abrasion",
+              "print_texture_interference",
+              "haze",
+              "veiling_glare",
+              "flare_ghosts",
+              "reflections",
+              "lens_dirt_spots",
+              "vignetting",
+              "distortion",
+              "perspective_skew",
+              "skew_rotation",
+              "perspective_warp",
+              "paper_curl",
+              "rephoto_shadow",
+              "uneven_print_lighting",
+              "screen_grid",
+              "scanning_streaks",
+              "oversharpening_halos",
+              "oversmoothing_waxy",
+              "artificial_texture",
+              "face_deformation",
+              "ghosting_double_edges",
+              "stitching_seams",
+              "unreadable_text",
+              "broken_strokes",
+              "text_low_contrast",
+              "uneven_document_background"
+            ]
+          }
+        },
+        "requires_review_before_strong_restoration": {
+          "type": "boolean"
+        },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sharpness_detail",
+            "noise",
+            "compression_resampling",
+            "exposure_tone",
+            "color",
+            "physical_damage",
+            "optics_atmosphere",
+            "capture_reproduction",
+            "processing_artifacts",
+            "text_content"
+          ],
+          "properties": {
+            "sharpness_detail": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "global_softness",
+                "defocus_blur",
+                "motion_blur",
+                "camera_shake_blur",
+                "local_subject_blur",
+                "fine_detail_loss",
+                "edge_definition_loss",
+                "spatially_uneven_sharpness"
+              ],
+              "properties": {
+                "global_softness": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "defocus_blur": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "motion_blur": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "camera_shake_blur": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "local_subject_blur": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "fine_detail_loss": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "edge_definition_loss": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "spatially_uneven_sharpness": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "noise": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "luminance_noise",
+                "chroma_noise",
+                "coarse_grain",
+                "impulsive_noise",
+                "fixed_pattern_banding",
+                "blocky_noise",
+                "shadow_noise",
+                "color_blotches"
+              ],
+              "properties": {
+                "luminance_noise": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "chroma_noise": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "coarse_grain": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "impulsive_noise": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "fixed_pattern_banding": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "blocky_noise": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "shadow_noise": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "color_blotches": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "compression_resampling": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "jpeg_blocking",
+                "ringing",
+                "mosquito_noise",
+                "pixelation",
+                "aliasing_jaggies",
+                "moire",
+                "resampling_softness",
+                "posterization_banding"
+              ],
+              "properties": {
+                "jpeg_blocking": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "ringing": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "mosquito_noise": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "pixelation": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "aliasing_jaggies": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "moire": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "resampling_softness": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "posterization_banding": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "exposure_tone": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "underexposure",
+                "overexposure",
+                "highlight_detail_loss",
+                "shadow_detail_loss",
+                "low_global_contrast",
+                "excessive_contrast",
+                "low_local_contrast",
+                "uneven_illumination",
+                "backlit_subject_darkness",
+                "limited_tonal_range"
+              ],
+              "properties": {
+                "underexposure": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "overexposure": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "highlight_detail_loss": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "shadow_detail_loss": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "low_global_contrast": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "excessive_contrast": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "low_local_contrast": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "uneven_illumination": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "backlit_subject_darkness": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "limited_tonal_range": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "color": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "color_cast",
+                "white_balance_imbalance",
+                "color_fading",
+                "low_saturation",
+                "oversaturation",
+                "uneven_color",
+                "skin_tone_cast",
+                "chromatic_fringe",
+                "color_bleeding"
+              ],
+              "properties": {
+                "color_cast": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "white_balance_imbalance": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "color_fading": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "low_saturation": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "oversaturation": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "uneven_color": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "skin_tone_cast": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "chromatic_fringe": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "color_bleeding": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "physical_damage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scratches",
+                "creases",
+                "tears",
+                "missing_emulsion",
+                "missing_regions",
+                "holes",
+                "dust_specks",
+                "stains",
+                "mold_spots",
+                "chemical_discoloration",
+                "abrasion",
+                "print_texture_interference"
+              ],
+              "properties": {
+                "scratches": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "creases": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "tears": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "missing_emulsion": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "missing_regions": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "holes": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "dust_specks": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "stains": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "mold_spots": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "chemical_discoloration": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "abrasion": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "print_texture_interference": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "optics_atmosphere": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "haze",
+                "veiling_glare",
+                "flare_ghosts",
+                "reflections",
+                "lens_dirt_spots",
+                "vignetting",
+                "distortion",
+                "perspective_skew"
+              ],
+              "properties": {
+                "haze": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "veiling_glare": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "flare_ghosts": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "reflections": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "lens_dirt_spots": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "vignetting": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "distortion": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "perspective_skew": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "capture_reproduction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "skew_rotation",
+                "perspective_warp",
+                "paper_curl",
+                "rephoto_shadow",
+                "uneven_print_lighting",
+                "screen_grid",
+                "scanning_streaks"
+              ],
+              "properties": {
+                "skew_rotation": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "perspective_warp": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "paper_curl": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "rephoto_shadow": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "uneven_print_lighting": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "screen_grid": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "scanning_streaks": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "processing_artifacts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "oversharpening_halos",
+                "oversmoothing_waxy",
+                "artificial_texture",
+                "face_deformation",
+                "ghosting_double_edges",
+                "stitching_seams"
+              ],
+              "properties": {
+                "oversharpening_halos": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "oversmoothing_waxy": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "artificial_texture": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "face_deformation": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "ghosting_double_edges": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "stitching_seams": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            },
+            "text_content": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unreadable_text",
+                "broken_strokes",
+                "text_low_contrast",
+                "uneven_document_background"
+              ],
+              "properties": {
+                "unreadable_text": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "broken_strokes": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "text_low_contrast": {
+                  "$ref": "#/$defs/dimension"
+                },
+                "uneven_document_background": {
+                  "$ref": "#/$defs/dimension"
+                }
+              }
+            }
+          }
+        },
+        "suggested_tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "task",
+              "name_zh",
+              "priority",
+              "basis"
+            ],
+            "properties": {
+              "task": {
+                "type": "string"
+              },
+              "name_zh": {
+                "type": "string"
+              },
+              "priority": {
+                "enum": [
+                  "primary",
+                  "optional"
+                ]
+              },
+              "basis": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note_zh": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "preservation_constraints_zh": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "object",
+      "required": [
+        "name_zh",
+        "status",
+        "severity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "not_observed",
+            "uncertain",
+            "not_assessable",
+            "not_applicable"
+          ]
+        },
+        "severity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "confidence": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "global",
+            "localized_or_detail"
+          ]
+        },
+        "evidence_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_zh": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "scope",
+              "evidence_zh"
+            ],
+            "properties": {
+              "severity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not_observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "uncertain"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "scope",
+              "evidence_zh"
+            ],
+            "properties": {
+              "severity": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "not_assessable",
+                  "not_applicable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_zh"
+            ],
+            "properties": {
+              "severity": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

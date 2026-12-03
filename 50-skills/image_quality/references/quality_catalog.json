@@ -1,0 +1,498 @@
+{
+  "catalog_version": "1.0",
+  "assessment_type": "no_reference_visual",
+  "group_count": 10,
+  "dimension_count": 80,
+  "description_zh": "10 groups and 80 dimensions for restoration-oriented no-reference visual annotation; see annotation_protocol.md.",
+  "severity_scale": {
+    "0": "未观察到明显问题；不代表证明不存在。",
+    "1": "轻微：主要在原尺寸局部可见。",
+    "2": "中等：影响部分重要细节或正常观看。",
+    "3": "明显：主体辨识或重要层次明显受损。",
+    "4": "严重：大范围主体信息难以辨识。"
+  },
+  "status_values": {
+    "observed": "有视觉证据。",
+    "not_observed": "检查范围内未见明确证据，不等于客观无缺陷。",
+    "uncertain": "有疑似迹象但无法可靠确认。",
+    "not_assessable": "单图/检查方式不足以可靠判断，严重程度为null。",
+    "not_applicable": "此项不适用，严重程度为null。"
+  },
+  "confidence_values": {
+    "high": "视觉现象明确；不等于已知成因。",
+    "medium": "有依据但判读仍存在主观性。",
+    "low": "疑似或证据薄弱。"
+  },
+  "groups": [
+    {
+      "key": "sharpness_detail",
+      "name_zh": "清晰度与细节",
+      "dimensions": [
+        {
+          "key": "global_softness",
+          "name_zh": "整体发软",
+          "definition_zh": "主体与边缘普遍不够清晰；描述现象，不直接推断失焦或抖动。"
+        },
+        {
+          "key": "defocus_blur",
+          "name_zh": "失焦模糊",
+          "definition_zh": "疑似对焦偏离导致的散焦；不能与其他模糊区分时标为无法判断。"
+        },
+        {
+          "key": "motion_blur",
+          "name_zh": "运动拖影",
+          "definition_zh": "可见沿一定方向延伸的拖尾；不把一般发软等同于运动模糊。"
+        },
+        {
+          "key": "camera_shake_blur",
+          "name_zh": "相机抖动模糊",
+          "definition_zh": "多处静止结构出现共同方向重影时可怀疑，成因不明则无法判断。"
+        },
+        {
+          "key": "local_subject_blur",
+          "name_zh": "局部主体模糊",
+          "definition_zh": "背景或其他区域相对清楚，而局部主体模糊。"
+        },
+        {
+          "key": "fine_detail_loss",
+          "name_zh": "微细节丢失",
+          "definition_zh": "发丝、皮肤、织物、树叶或小字的细节合并。"
+        },
+        {
+          "key": "edge_definition_loss",
+          "name_zh": "边缘辨识不足",
+          "definition_zh": "重要轮廓边界松散、扩散，影响形状识别。"
+        },
+        {
+          "key": "spatially_uneven_sharpness",
+          "name_zh": "空间清晰度不均",
+          "definition_zh": "不同区域清晰度差异明显；同时考虑合理景深。"
+        }
+      ]
+    },
+    {
+      "key": "noise",
+      "name_zh": "噪声与颗粒",
+      "dimensions": [
+        {
+          "key": "luminance_noise",
+          "name_zh": "亮度噪声",
+          "definition_zh": "可见不规则亮暗细颗粒。"
+        },
+        {
+          "key": "chroma_noise",
+          "name_zh": "彩色噪声",
+          "definition_zh": "非场景纹理的彩色随机颗粒。"
+        },
+        {
+          "key": "coarse_grain",
+          "name_zh": "粗颗粒",
+          "definition_zh": "可见粗大颗粒或旧相片颗粒；不据此确认胶片来源。"
+        },
+        {
+          "key": "impulsive_noise",
+          "name_zh": "孤立脉冲点",
+          "definition_zh": "稀疏异常亮点或暗点，需与场景物体区别。"
+        },
+        {
+          "key": "fixed_pattern_banding",
+          "name_zh": "条带或固定图样噪声",
+          "definition_zh": "跨场景出现的条纹、列纹等规则噪声。"
+        },
+        {
+          "key": "blocky_noise",
+          "name_zh": "块状噪声",
+          "definition_zh": "随机不规则块状明暗噪斑；区别JPEG规则方块。"
+        },
+        {
+          "key": "shadow_noise",
+          "name_zh": "暗部噪声",
+          "definition_zh": "噪声主要集中在阴影和暗色物体。"
+        },
+        {
+          "key": "color_blotches",
+          "name_zh": "色斑噪声",
+          "definition_zh": "低频不自然彩色斑块；区别物体真实色彩。"
+        }
+      ]
+    },
+    {
+      "key": "compression_resampling",
+      "name_zh": "压缩与采样",
+      "dimensions": [
+        {
+          "key": "jpeg_blocking",
+          "name_zh": "JPEG块效应",
+          "definition_zh": "可见规则小方块边界；JPEG格式本身不等于存在块效应。"
+        },
+        {
+          "key": "ringing",
+          "name_zh": "振铃",
+          "definition_zh": "高反差边缘附近出现重复明暗波纹。"
+        },
+        {
+          "key": "mosquito_noise",
+          "name_zh": "蚊式噪声",
+          "definition_zh": "文字或边缘周围细碎闪烁状颗粒。"
+        },
+        {
+          "key": "pixelation",
+          "name_zh": "像素化或马赛克",
+          "definition_zh": "可见粗大像素块，包括主动遮挡；主动遮挡需保留。"
+        },
+        {
+          "key": "aliasing_jaggies",
+          "name_zh": "锯齿",
+          "definition_zh": "斜线和轮廓出现阶梯边缘。"
+        },
+        {
+          "key": "moire",
+          "name_zh": "摩尔纹",
+          "definition_zh": "织物、屏幕等规则纹理产生干涉波纹。"
+        },
+        {
+          "key": "resampling_softness",
+          "name_zh": "疑似缩放软化",
+          "definition_zh": "缩放或重采样造成的软化成因；仅凭发软通常无法确定。"
+        },
+        {
+          "key": "posterization_banding",
+          "name_zh": "色阶断层",
+          "definition_zh": "渐变区域出现不自然分层或色带。"
+        }
+      ]
+    },
+    {
+      "key": "exposure_tone",
+      "name_zh": "曝光与明暗",
+      "dimensions": [
+        {
+          "key": "underexposure",
+          "name_zh": "主体或整体欠曝",
+          "definition_zh": "重要区域偏暗导致可见信息不足；夜景暗空不自动算欠曝。"
+        },
+        {
+          "key": "overexposure",
+          "name_zh": "主体或整体过亮",
+          "definition_zh": "重要区域异常偏亮；白背景和阴天天空不自动判为过曝。"
+        },
+        {
+          "key": "highlight_detail_loss",
+          "name_zh": "高光层次缺失",
+          "definition_zh": "高亮区域纹理被近纯白吞没；不声称能够恢复不存在的信息。"
+        },
+        {
+          "key": "shadow_detail_loss",
+          "name_zh": "暗部层次缺失",
+          "definition_zh": "暗部重要纹理合并；不把所有黑色区域当作缺失。"
+        },
+        {
+          "key": "low_global_contrast",
+          "name_zh": "整体反差低",
+          "definition_zh": "整体灰平，主体与背景分离不足。"
+        },
+        {
+          "key": "excessive_contrast",
+          "name_zh": "反差过大",
+          "definition_zh": "明暗过渡过硬，伴随重要层次损失。"
+        },
+        {
+          "key": "low_local_contrast",
+          "name_zh": "局部对比不足",
+          "definition_zh": "局部细节和层次不易区分。"
+        },
+        {
+          "key": "uneven_illumination",
+          "name_zh": "照明不均",
+          "definition_zh": "全图或主体区域亮度分布明显不均。"
+        },
+        {
+          "key": "backlit_subject_darkness",
+          "name_zh": "逆光主体偏暗",
+          "definition_zh": "明亮背景使主体处于欠亮状态。"
+        },
+        {
+          "key": "limited_tonal_range",
+          "name_zh": "可用层次不足",
+          "definition_zh": "整体可分辨灰阶或明暗层次受限。"
+        }
+      ]
+    },
+    {
+      "key": "color",
+      "name_zh": "色彩与色调",
+      "dimensions": [
+        {
+          "key": "color_cast",
+          "name_zh": "整体偏色",
+          "definition_zh": "存在明显整体色调偏移，未必是技术错误；需尊重灯光氛围。"
+        },
+        {
+          "key": "white_balance_imbalance",
+          "name_zh": "疑似白平衡失衡",
+          "definition_zh": "无中性参照或真实照明信息时不确定成因。"
+        },
+        {
+          "key": "color_fading",
+          "name_zh": "疑似褪色",
+          "definition_zh": "旧影像明显失去色彩密度；与自然低饱和和曝光区分。"
+        },
+        {
+          "key": "low_saturation",
+          "name_zh": "色彩偏淡",
+          "definition_zh": "可见饱和度低，不据此直接认定年代性褪色。"
+        },
+        {
+          "key": "oversaturation",
+          "name_zh": "色彩过浓",
+          "definition_zh": "饱和度高且局部色彩层次受损；鲜花等自然鲜艳物体不自动记缺陷。"
+        },
+        {
+          "key": "uneven_color",
+          "name_zh": "色彩不均",
+          "definition_zh": "同类区域出现不自然色调差异或局部染色。"
+        },
+        {
+          "key": "skin_tone_cast",
+          "name_zh": "肤色受偏色影响",
+          "definition_zh": "肤色受明显色调偏移影响；不推断真实肤色。"
+        },
+        {
+          "key": "chromatic_fringe",
+          "name_zh": "色差紫边",
+          "definition_zh": "高反差边缘出现非真实红蓝紫彩边。"
+        },
+        {
+          "key": "color_bleeding",
+          "name_zh": "颜色溢出",
+          "definition_zh": "色彩跨越真实边界扩散。"
+        }
+      ]
+    },
+    {
+      "key": "physical_damage",
+      "name_zh": "老照片与表面损伤",
+      "dimensions": [
+        {
+          "key": "scratches",
+          "name_zh": "划痕",
+          "definition_zh": "图像或相纸上的线状损伤；区别场景线条。"
+        },
+        {
+          "key": "creases",
+          "name_zh": "折痕",
+          "definition_zh": "相纸折叠造成的条状裂纹或亮暗折痕。"
+        },
+        {
+          "key": "tears",
+          "name_zh": "撕裂",
+          "definition_zh": "有可见撕裂边缘或裂口。"
+        },
+        {
+          "key": "missing_emulsion",
+          "name_zh": "表层脱落",
+          "definition_zh": "印相或影像表层缺损；材质成因不明时保留不确定性。"
+        },
+        {
+          "key": "missing_regions",
+          "name_zh": "图像区域缺失",
+          "definition_zh": "可见内容被破损空白占据；普通裁切和隐私遮挡不属于此项。"
+        },
+        {
+          "key": "holes",
+          "name_zh": "孔洞",
+          "definition_zh": "相纸或载体上的可见穿孔。"
+        },
+        {
+          "key": "dust_specks",
+          "name_zh": "灰尘点状污点",
+          "definition_zh": "疑似附着尘点，需与真实场景细节区别。"
+        },
+        {
+          "key": "stains",
+          "name_zh": "污渍",
+          "definition_zh": "影像载体上非场景性污染斑。"
+        },
+        {
+          "key": "mold_spots",
+          "name_zh": "疑似霉斑",
+          "definition_zh": "有疑似霉蚀形态；仅凭单图不能确认化学或生物成因。"
+        },
+        {
+          "key": "chemical_discoloration",
+          "name_zh": "化学性变色成因",
+          "definition_zh": "需来源证据；通常单张翻拍图无法确认。"
+        },
+        {
+          "key": "abrasion",
+          "name_zh": "磨损",
+          "definition_zh": "可见表面磨花与局部图像磨蚀。"
+        },
+        {
+          "key": "print_texture_interference",
+          "name_zh": "纸纹或印刷纹干扰",
+          "definition_zh": "载体纹理影响原始画面辨识。"
+        }
+      ]
+    },
+    {
+      "key": "optics_atmosphere",
+      "name_zh": "光学与环境",
+      "dimensions": [
+        {
+          "key": "haze",
+          "name_zh": "雾霾或雾化",
+          "definition_zh": "远景或全图被低对比雾幕覆盖；不确定是天气、翻拍还是光学问题时注明。"
+        },
+        {
+          "key": "veiling_glare",
+          "name_zh": "泛光灰雾",
+          "definition_zh": "强光造成或疑似造成的低对比雾幕。"
+        },
+        {
+          "key": "flare_ghosts",
+          "name_zh": "眩光光斑",
+          "definition_zh": "镜头眩光形状、鬼影或异常亮斑。"
+        },
+        {
+          "key": "reflections",
+          "name_zh": "反射干扰",
+          "definition_zh": "拍摄玻璃或照片时的反光遮挡内容；正常水面倒影不算缺陷。"
+        },
+        {
+          "key": "lens_dirt_spots",
+          "name_zh": "疑似镜头污点",
+          "definition_zh": "跨场景的弥散污点；成因不确定时无法判断。"
+        },
+        {
+          "key": "vignetting",
+          "name_zh": "边角压暗",
+          "definition_zh": "不自然边角亮度衰减；需排除场景真实照明。"
+        },
+        {
+          "key": "distortion",
+          "name_zh": "光学畸变",
+          "definition_zh": "直线出现异常桶形或枕形弯曲；合理广角透视另记。"
+        },
+        {
+          "key": "perspective_skew",
+          "name_zh": "透视倾斜",
+          "definition_zh": "建筑或文档明显收敛/斜变，属于几何现象，是否校正由用途决定。"
+        }
+      ]
+    },
+    {
+      "key": "capture_reproduction",
+      "name_zh": "翻拍与几何",
+      "dimensions": [
+        {
+          "key": "skew_rotation",
+          "name_zh": "平面旋转倾斜",
+          "definition_zh": "图像或文档有明显旋转；艺术性斜拍不自动要求校正。"
+        },
+        {
+          "key": "perspective_warp",
+          "name_zh": "文档或相片透视变形",
+          "definition_zh": "平面相片/文档因斜拍形成梯形或扭曲。"
+        },
+        {
+          "key": "paper_curl",
+          "name_zh": "相纸弯曲",
+          "definition_zh": "可见载体弯折起伏影响成像。"
+        },
+        {
+          "key": "rephoto_shadow",
+          "name_zh": "翻拍投影",
+          "definition_zh": "拍摄者或环境在相片/文档表面留下遮光影。"
+        },
+        {
+          "key": "uneven_print_lighting",
+          "name_zh": "翻拍照明不均",
+          "definition_zh": "文档或照片载体表面的照度不均。"
+        },
+        {
+          "key": "screen_grid",
+          "name_zh": "屏摄网格干扰",
+          "definition_zh": "屏幕像素阵列、扫描线等结构干扰。"
+        },
+        {
+          "key": "scanning_streaks",
+          "name_zh": "扫描条纹",
+          "definition_zh": "扫描获得的非场景线条；来源不明时不得断定扫描成因。"
+        }
+      ]
+    },
+    {
+      "key": "processing_artifacts",
+      "name_zh": "处理残留",
+      "dimensions": [
+        {
+          "key": "oversharpening_halos",
+          "name_zh": "锐化光晕",
+          "definition_zh": "边界出现明显不自然亮/暗边。"
+        },
+        {
+          "key": "oversmoothing_waxy",
+          "name_zh": "过度平滑感",
+          "definition_zh": "局部呈蜡质或涂抹状、自然纹理消失；不确认具体处理历史。"
+        },
+        {
+          "key": "artificial_texture",
+          "name_zh": "可疑伪纹理",
+          "definition_zh": "有视觉证据支持的不自然重复或幻觉纹理，不由模糊反推。"
+        },
+        {
+          "key": "face_deformation",
+          "name_zh": "面部结构异常",
+          "definition_zh": "可见不自然几何结构；没有原始参照时谨慎判断。"
+        },
+        {
+          "key": "ghosting_double_edges",
+          "name_zh": "重影双边",
+          "definition_zh": "同一真实轮廓出现重复，成因另行判断。"
+        },
+        {
+          "key": "stitching_seams",
+          "name_zh": "拼接接缝",
+          "definition_zh": "明显拼接边界或重复结构。"
+        }
+      ]
+    },
+    {
+      "key": "text_content",
+      "name_zh": "文字与文档可读性",
+      "dimensions": [
+        {
+          "key": "unreadable_text",
+          "name_zh": "文字不可辨",
+          "definition_zh": "图中有关键或细小文字难以可靠辨读；不等于内容可凭空补全。"
+        },
+        {
+          "key": "broken_strokes",
+          "name_zh": "笔画断裂或粘连",
+          "definition_zh": "有证据显示笔画形态被退化破坏。"
+        },
+        {
+          "key": "text_low_contrast",
+          "name_zh": "文字对比低",
+          "definition_zh": "文字与底色接近，难以阅读。"
+        },
+        {
+          "key": "uneven_document_background",
+          "name_zh": "文档底色不均",
+          "definition_zh": "纸面背景受阴影、变色或照明影响。"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "IQA-PyTorch",
+      "url": "https://github.com/chaofengc/IQA-PyTorch"
+    },
+    {
+      "title": "LIVE In the Wild Image Quality Challenge Database",
+      "url": "https://www.colorado.edu/lab/live/live-wild-image-quality-challenge-database"
+    }
+  ]
+}

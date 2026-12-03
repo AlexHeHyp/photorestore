@@ -1,0 +1,4 @@
+interface:
+  display_name: "图像画质评测"
+  short_description: "逐图复查修复与增强相关画质，按10类80项标注并保存同名JSON"
+  default_prompt: "请使用 $image-quality 对指定图片目录逐张进行画质评测，将 image_quality 写入同名 JSON，并保留已有描述。"
