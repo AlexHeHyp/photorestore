@@ -1,0 +1,36 @@
+E01 width 1024 height 1294 S-O 0 inset 0
+raw 1A 1254x1254 RGB correction 0.0/0.0/0.0
+QA 1A allowed 20311 changed 19415 outside 0 inset 0 P2 0 MAE 24.32
+E02 width 800 height 600 S-O 120276 inset 0
+raw 2A 1536x1024 RGB correction 8.1/11.1/14.0
+QA 2A allowed 6613 changed 6021 outside 0 inset 0 P2 0 MAE 4.65
+E03 width 4288 height 3216 S-O 132578 inset 0
+source dx/dy -1 -1 corr 0.957
+raw 3A 1254x1254 RGB correction 1.0/5.8/7.9
+QA 3A allowed 83844 changed 75461 outside 0 inset 0 P2 0 MAE 3.10
+source dx/dy 18 54 corr 0.861
+raw 3B 1254x1254 RGB correction -3.0/0.6/3.3
+QA 3B allowed 83844 changed 75419 outside 0 inset 0 P2 0 MAE 4.82
+source dx/dy 3 45 corr 0.855
+raw 3C 1254x1254 RGB correction -2.1/2.2/4.9
+QA 3C allowed 83844 changed 75624 outside 0 inset 0 P2 0 MAE 4.58
+E04 width 484 height 362 S-O 136836 inset 0
+raw 4A 1254x1254 RGB correction 5.5/10.2/10.6
+QA 4A allowed 49406 changed 46550 outside 0 inset 0 P2 0 MAE 3.37
+raw 4B 1254x1254 RGB correction 5.8/13.7/14.0
+QA 4B allowed 49406 changed 46664 outside 0 inset 0 P2 0 MAE 3.61
+raw 4C 1254x1254 RGB correction 11.1/14.0/14.0
+QA 4C allowed 49406 changed 46475 outside 0 inset 0 P2 0 MAE 3.39
+E05 width 800 height 600 S-O 0 inset 0
+raw 5A 1254x1254 RGB correction 10.5/11.8/11.7
+raw 6A2 1254x1254 RGB correction 14.0/14.0/14.0
+QA 5A allowed 1414 changed 1344 outside 0 inset 0 P2 638 MAE 20.57
+raw 5B 1254x1254 RGB correction 0.2/7.4/10.2
+raw 6A2 1254x1254 RGB correction 14.0/14.0/14.0
+QA 5B allowed 1414 changed 1343 outside 0 inset 0 P2 638 MAE 16.79
+vs A changed 701 outside P1 0
+raw 5C 1254x1254 RGB correction -1.1/7.3/5.9
+raw 6A2 1254x1254 RGB correction 14.0/14.0/14.0
+QA 5C allowed 1414 changed 1335 outside 0 inset 0 P2 638 MAE 14.39
+vs A changed 705 outside P1 0
+vs B changed 699 outside P1 0

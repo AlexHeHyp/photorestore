@@ -1,0 +1,7 @@
+O mean line 155.95 sides 116.67 signed delta 39.28
+A mean line 111.01 sides 116.67 signed delta -5.66
+A-match mean line 115.14 sides 116.67 signed delta -1.53
+E01 matched changed 19433 outside 0
+A-P1 changed 706 outside 0 reverted 638
+B-P1 changed 705 outside 0 reverted 638
+C-P1 changed 697 outside 0 reverted 638
